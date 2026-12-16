@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyFit AI — 穿之前，先看看適不適合自己。</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { cream: '#FAF8F5', beige: '#F2ECE4', sand: '#E6DDD0', coffee: { light: '#C4AF9C', DEFAULT: '#8C6F5A', dark: '#6E5544' }, espresso: '#2C2522', taupe: '#786D65' },
+          fontFamily: { serif: ['"Noto Serif TC"', 'Georgia', 'serif'], sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'] },
+          boxShadow: { soft: '0 8px 30px rgba(44, 37, 34, 0.05)', card: '0 4px 20px rgba(44, 37, 34, 0.04)' }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FAF8F5; color: #2C2522; font-family: 'Noto Sans TC', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .font-editorial { font-family: 'Noto Serif TC', Georgia, serif; }
+    .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.9s linear infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF8F5; }
+    ::-webkit-scrollbar-thumb { background: #D7CBBF; border-radius: 999px; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { opacity: 0.6; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-sand">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <button type="button" onclick="navigate('home')" class="flex items-center gap-3 group text-left">
+        <div class="w-9 h-9 rounded-full bg-coffee text-cream flex items-center justify-center shadow-sm group-hover:bg-coffee-dark transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c1.5 0 2.5 1 2.5 2.2 0 1-.6 1.7-1.5 2.1L12 8l8 5.2c1 .6.6 2.3-.6 2.3H4.6c-1.2 0-1.6-1.7-.6-2.3L12 8" /><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 15.5l1.2 5.5h6.6l1.2-5.5" /></svg>
+        </div>
+        <div>
+          <div class="font-editorial text-lg font-semibold tracking-wider text-espresso leading-none">MyFit AI</div>
+          <div class="text-[11px] text-taupe tracking-wide mt-0.5 hidden sm:block">智慧試穿與合身顧問</div>
+        </div>
+      </button>
+      <nav class="hidden md:flex items-center gap-1 bg-beige/70 p-1 rounded-full border border-sand/80">
+        <button type="button" data-nav="home" onclick="navigate('home')" class="nav-btn px-4 py-1.5 rounded-full text-sm transition-all">首頁</button>
+        <button type="button" data-nav="tryon" onclick="navigate('tryon')" class="nav-btn px-4 py-1.5 rounded-full text-sm transition-all">AI 試穿與尺寸</button>
+        <button type="button" data-nav="profile" onclick="navigate('profile')" class="nav-btn px-4 py-1.5 rounded-full text-sm transition-all">身形資料</button>
+        <button type="button" data-nav="wardrobe" onclick="navigate('wardrobe')" class="nav-btn px-4 py-1.5 rounded-full text-sm transition-all">我的衣櫃</button>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="navigate('tryon')" class="px-4 py-2 rounded-full bg-coffee text-cream text-xs sm:text-sm font-medium hover:bg-coffee-dark transition-colors shadow-sm">開始試穿</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed top-20 right-4 z-50 max-w-sm bg-espresso text-cream px-4 py-3 rounded-2xl shadow-lg text-sm hidden items-center gap-2.5 transition-all">
+    <span id="toast-icon"></span><span id="toast-msg"></span>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page-section fade-in space-y-10">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-beige/60 to-sand/50 border border-sand p-6 sm:p-12 shadow-soft">
+        <div class="grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-sand text-xs text-coffee font-medium tracking-wider"><span class="w-2 h-2 rounded-full bg-coffee"></span>MYFIT AI · 專屬時尚合身顧問</div>
+            <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-espresso leading-tight tracking-tight">穿之前，<br class="sm:hidden" />先看看適不適合自己。</h1>
+            <p class="text-taupe text-sm sm:text-base leading-relaxed max-w-xl">結合「AI 虛擬試穿換裝生成」與「透明可解釋的尺寸比對運算」。輸入您的真實身形與商品尺寸表，依據您喜歡的穿衣風格，精準評估每一吋的合身度與穿搭風險。</p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" onclick="navigate('tryon')" class="px-7 py-3.5 rounded-full bg-coffee text-cream font-medium text-sm sm:text-base hover:bg-coffee-dark transition-all shadow-sm flex items-center gap-2"><span>立即開始試穿</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+              <button type="button" onclick="navigate('profile')" class="px-6 py-3.5 rounded-full bg-white border border-sand text-espresso font-medium text-sm sm:text-base hover:bg-beige transition-all">設定個人身形資料</button>
+            </div>
+          </div>
+          <div class="md:col-span-5">
+            <div class="bg-white/90 rounded-2xl border border-sand p-5 sm:p-6 shadow-card space-y-4">
+              <div class="flex items-center justify-between border-b border-sand pb-3"><span class="text-xs font-medium tracking-widest text-taupe uppercase">您的專屬檔案狀態</span><span id="home-profile-badge" class="text-xs px-2.5 py-1 rounded-full bg-beige text-coffee font-medium">尚未設定身形</span></div>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-cream border border-sand/60"><div class="text-xs text-taupe">穿衣風格偏好</div><div id="home-style-pref" class="font-medium text-espresso mt-1">正常</div></div>
+                <div class="p-3 rounded-xl bg-cream border border-sand/60"><div class="text-xs text-taupe">已存衣櫃服飾</div><div id="home-garment-count" class="font-medium text-espresso mt-1">0 件</div></div>
+                <div class="p-3 rounded-xl bg-cream border border-sand/60"><div class="text-xs text-taupe">試穿與分析紀錄</div><div id="home-record-count" class="font-medium text-espresso mt-1">0 筆</div></div>
+                <div class="p-3 rounded-xl bg-cream border border-sand/60"><div class="text-xs text-taupe">AI 試穿引擎</div><div id="home-engine-status" class="font-medium text-amber-800 mt-1 text-xs">偵測連線中...</div></div>
+              </div>
+              <div class="text-xs text-taupe bg-beige/60 rounded-xl p-3 leading-relaxed">提示：所有照片與尺寸資料皆安全保存在您的瀏覽器本機中，AI 換裝透過您本機端的安全轉接程式運算。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-espresso mb-4">快速導覽</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" onclick="navigate('tryon')" class="text-left group bg-white rounded-2xl border border-sand p-6 hover:border-coffee transition-all shadow-card"><div class="w-11 h-11 rounded-xl bg-beige text-coffee flex items-center justify-center mb-4 group-hover:bg-coffee group-hover:text-cream transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div><h3 class="font-medium text-espresso text-base">開始 AI 試穿與選碼</h3><p class="text-xs text-taupe mt-1.5 leading-relaxed">上傳全身照與服裝照，生成換裝結果並取得推薦尺寸。</p></button>
+          <button type="button" onclick="navigate('profile')" class="text-left group bg-white rounded-2xl border border-sand p-6 hover:border-coffee transition-all shadow-card"><div class="w-11 h-11 rounded-xl bg-beige text-coffee flex items-center justify-center mb-4 group-hover:bg-coffee group-hover:text-cream transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div><h3 class="font-medium text-espresso text-base">個人身形資料</h3><p class="text-xs text-taupe mt-1.5 leading-relaxed">記錄肩寬、胸圍、腰圍、臀圍等 9 項真實數據與偏好。</p></button>
+          <button type="button" onclick="navigateWardrobeTab('records')" class="text-left group bg-white rounded-2xl border border-sand p-6 hover:border-coffee transition-all shadow-card"><div class="w-11 h-11 rounded-xl bg-beige text-coffee flex items-center justify-center mb-4 group-hover:bg-coffee group-hover:text-cream transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><h3 class="font-medium text-espresso text-base">我的試穿紀錄</h3><p class="text-xs text-taupe mt-1.5 leading-relaxed">回顧每次試穿的合成影像、推薦尺寸與風險提醒。</p></button>
+          <button type="button" onclick="navigateWardrobeTab('favorites')" class="text-left group bg-white rounded-2xl border border-sand p-6 hover:border-coffee transition-all shadow-card"><div class="w-11 h-11 rounded-xl bg-beige text-coffee flex items-center justify-center mb-4 group-hover:bg-coffee group-hover:text-cream transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div><h3 class="font-medium text-espresso text-base">我的收藏</h3><p class="text-xs text-taupe mt-1.5 leading-relaxed">查看已收藏的理想穿搭組合與儲存的衣服清單。</p></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BODY PROFILE -->
+    <section id="page-profile" class="page-section hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div><span class="text-xs tracking-widest text-coffee uppercase font-medium">Personal Measurements</span><h1 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso mt-1">個人身形資料</h1><p class="text-sm text-taupe mt-1">請填寫實際量測數據，系統將以此與成衣尺寸表進行精密比對。</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fillSampleProfile()" class="px-4 py-2 rounded-full bg-beige text-espresso text-xs font-medium hover:bg-sand transition-colors">填入示範身形資料</button>
+          <button type="button" onclick="toggleMeasureGuide()" class="px-4 py-2 rounded-full bg-white border border-sand text-coffee text-xs font-medium hover:bg-beige transition-colors">如何正確量測？</button>
+        </div>
+      </div>
+      <div id="measure-guide" class="hidden bg-beige/70 border border-sand rounded-2xl p-5 text-xs text-espresso space-y-2 leading-relaxed">
+        <div class="font-semibold text-sm text-coffee-dark mb-1">簡易居家量測小指南（使用皮尺貼身但不要勒緊）</div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div><span class="font-medium">• 肩寬：</span>左肩骨外緣沿背部至右肩骨外緣。</div><div><span class="font-medium">• 胸圍：</span>經乳頭水平繞胸部最豐滿處一圈。</div><div><span class="font-medium">• 腰圍：</span>肚臍上方約 2 公分、腰部最細處水平一圈。</div>
+          <div><span class="font-medium">• 臀圍：</span>站直雙腳併攏，繞臀部最突出處一圈。</div><div><span class="font-medium">• 臂長：</span>肩骨外緣沿微彎手臂外側至手腕骨。</div><div><span class="font-medium">• 大腿圍與腿內長：</span>大腿根部最寬處一圈；胯下至腳踝內側長。</div>
+        </div>
+      </div>
+      <form id="profile-form" onsubmit="saveProfile(event)" class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card space-y-8">
+        <div>
+          <h3 class="text-sm font-semibold text-espresso border-b border-sand pb-2.5 mb-4">基礎與上半身數據</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">身高 (cm)</label><input type="number" step="0.1" min="100" max="230" id="pf-height" placeholder="例如：165" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">體重 (kg)</label><input type="number" step="0.1" min="30" max="200" id="pf-weight" placeholder="例如：55" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">肩寬 (cm)</label><input type="number" step="0.1" min="25" max="70" id="pf-shoulder" placeholder="例如：39" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">胸圍 (cm)</label><input type="number" step="0.1" min="55" max="160" id="pf-chest" placeholder="例如：86" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">臂長 (cm)</label><input type="number" step="0.1" min="35" max="85" id="pf-arm" placeholder="例如：54" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-espresso border-b border-sand pb-2.5 mb-4">腰臀與下半身數據</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">腰圍 (cm)</label><input type="number" step="0.1" min="45" max="150" id="pf-waist" placeholder="例如：68" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">臀圍 (cm)</label><input type="number" step="0.1" min="60" max="170" id="pf-hip" placeholder="例如：92" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">大腿圍 (cm)</label><input type="number" step="0.1" min="30" max="95" id="pf-thigh" placeholder="例如：51" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+            <div><label class="block text-xs font-medium text-taupe mb-1.5">腿內長 (cm)</label><input type="number" step="0.1" min="45" max="110" id="pf-inseam" placeholder="例如：74" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-espresso border-b border-sand pb-2.5 mb-4">預設穿衣風格偏好</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label class="cursor-pointer"><input type="radio" name="pf-style" value="slim" class="peer hidden" /><div class="p-4 rounded-2xl border border-sand bg-cream peer-checked:border-coffee peer-checked:bg-beige/70 peer-checked:ring-1 peer-checked:ring-coffee transition-all"><div class="font-medium text-espresso text-sm">合身 Slim</div><div class="text-xs text-taupe mt-1">喜歡貼合身形線條、俐落不拖沓的穿著感。</div></div></label>
+            <label class="cursor-pointer"><input type="radio" name="pf-style" value="regular" checked class="peer hidden" /><div class="p-4 rounded-2xl border border-sand bg-cream peer-checked:border-coffee peer-checked:bg-beige/70 peer-checked:ring-1 peer-checked:ring-coffee transition-all"><div class="font-medium text-espresso text-sm">正常 Regular</div><div class="text-xs text-taupe mt-1">保留舒適活動餘量，不緊繃也不過寬的日常標準版型。</div></div></label>
+            <label class="cursor-pointer"><input type="radio" name="pf-style" value="oversize" class="peer hidden" /><div class="p-4 rounded-2xl border border-sand bg-cream peer-checked:border-coffee peer-checked:bg-beige/70 peer-checked:ring-1 peer-checked:ring-coffee transition-all"><div class="font-medium text-espresso text-sm">寬鬆 Oversize</div><div class="text-xs text-taupe mt-1">偏好落肩、寬大垂墜感與充足空間的鬆弛風格。</div></div></label>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sand">
+          <button type="button" onclick="clearProfile()" class="px-5 py-2.5 rounded-full text-xs text-taupe hover:text-espresso hover:bg-beige transition-colors">清除全部資料</button>
+          <div class="flex gap-3">
+            <button type="submit" class="px-7 py-3 rounded-full bg-coffee text-cream text-sm font-medium hover:bg-coffee-dark transition-colors shadow-sm">儲存身形資料</button>
+            <button type="button" onclick="saveProfileAndGo()" class="px-6 py-3 rounded-full bg-espresso text-cream text-sm font-medium hover:opacity-90 transition-opacity">儲存並前往試穿</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAGE 3: TRY-ON -->
+    <section id="page-tryon" class="page-section hidden fade-in space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div><span class="text-xs tracking-widest text-coffee uppercase font-medium">Virtual Try-On & Smart Sizing</span><h1 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso mt-1">AI 虛擬試穿與尺寸分析</h1><p class="text-sm text-taupe mt-1">上傳照片並輸入服裝尺寸表，生成 AI 穿搭合成照與專屬尺寸推薦。</p></div>
+        <div id="tryon-profile-status" class="text-xs px-3.5 py-2 rounded-full bg-white border border-sand text-taupe"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card space-y-6">
+        <div class="flex items-center justify-between border-b border-sand pb-3">
+          <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-coffee text-cream text-xs flex items-center justify-center font-medium">1</span><h2 class="font-medium text-espresso text-base sm:text-lg">上傳試穿照片與服裝</h2></div>
+          <span class="text-xs text-taupe">支援 JPG、PNG、WEBP</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between"><label class="text-sm font-medium text-espresso">您的全身照片</label><button type="button" id="btn-remove-user-photo" onclick="removePhoto('user')" class="hidden text-xs text-red-700 hover:underline">刪除重傳</button></div>
+            <div class="relative border-2 border-dashed border-sand rounded-2xl bg-cream/70 h-72 flex flex-col items-center justify-center p-4 text-center overflow-hidden hover:border-coffee transition-colors">
+              <div id="user-photo-empty" class="space-y-3">
+                <div class="w-12 h-12 rounded-full bg-beige text-coffee mx-auto flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+                <div><p class="text-sm font-medium text-espresso">點擊上傳您的全身照</p><p class="text-xs text-taupe mt-1">建議正面自然站立、光線充足、穿著貼身衣物</p></div>
+                <label class="inline-block cursor-pointer px-4 py-2 rounded-full bg-white border border-sand text-xs font-medium text-espresso hover:bg-beige transition-colors">選擇照片檔案<input type="file" id="input-user-photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hidden" onchange="handlePhotoUpload(event, 'user')" /></label>
+              </div>
+              <img id="user-photo-preview" class="hidden w-full h-full object-contain rounded-xl" alt="全身照預覽" />
+              <label id="user-photo-reupload" class="hidden absolute bottom-3 right-3 cursor-pointer px-3 py-1.5 rounded-full bg-espresso/80 text-cream text-xs hover:bg-espresso transition-colors backdrop-blur-sm">更換照片<input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hidden" onchange="handlePhotoUpload(event, 'user')" /></label>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-sm font-medium text-espresso">想試穿的服裝照片</label>
+              <div class="flex items-center gap-3"><button type="button" onclick="openWardrobePicker()" class="text-xs text-coffee font-medium hover:underline">從衣櫃選擇衣服</button><button type="button" id="btn-remove-garment-photo" onclick="removePhoto('garment')" class="hidden text-xs text-red-700 hover:underline">刪除重傳</button></div>
+            </div>
+            <div class="relative border-2 border-dashed border-sand rounded-2xl bg-cream/70 h-72 flex flex-col items-center justify-center p-4 text-center overflow-hidden hover:border-coffee transition-colors">
+              <div id="garment-photo-empty" class="space-y-3">
+                <div class="w-12 h-12 rounded-full bg-beige text-coffee mx-auto flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg></div>
+                <div><p class="text-sm font-medium text-espresso">點擊上傳服裝照片</p><p class="text-xs text-taupe mt-1">平拍圖或商品照皆可，目前上衣類效果最自然</p></div>
+                <label class="inline-block cursor-pointer px-4 py-2 rounded-full bg-white border border-sand text-xs font-medium text-espresso hover:bg-beige transition-colors">選擇服裝檔案<input type="file" id="input-garment-photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hidden" onchange="handlePhotoUpload(event, 'garment')" /></label>
+              </div>
+              <img id="garment-photo-preview" class="hidden w-full h-full object-contain rounded-xl" alt="服裝照預覽" />
+              <label id="garment-photo-reupload" class="hidden absolute bottom-3 right-3 cursor-pointer px-3 py-1.5 rounded-full bg-espresso/80 text-cream text-xs hover:bg-espresso transition-colors backdrop-blur-sm">更換照片<input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hidden" onchange="handlePhotoUpload(event, 'garment')" /></label>
+            </div>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+          <div><label class="block text-xs font-medium text-taupe mb-1.5">商品名稱</label><input type="text" id="garment-name" placeholder="例如：法式寬鬆亞麻襯衫" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm" /></div>
+          <div><label class="block text-xs font-medium text-taupe mb-1.5">服裝品項（影響尺寸比對權重）</label><select id="garment-category" onchange="onCategoryChange()" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:outline-none focus:border-coffee text-sm"><option value="top">上衣（T恤 / 襯衫 / 針織衫）</option><option value="outerwear">外套（大衣 / 西裝外套 / 夾克）</option><option value="pants">褲子（長褲 / 牛仔褲 / 西裝褲）</option><option value="skirt">裙子（短裙 / 長裙）</option><option value="dress">洋裝（連身裙）</option></select></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand pb-3">
+          <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-coffee text-cream text-xs flex items-center justify-center font-medium">2</span><h2 class="font-medium text-espresso text-base sm:text-lg">輸入商品尺寸表與穿衣偏好</h2></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadSampleSizeChart()" class="px-3.5 py-1.5 rounded-full bg-beige text-espresso text-xs font-medium hover:bg-sand transition-colors">載入範例尺寸表</button>
+            <button type="button" onclick="clearSizeChart()" class="px-3.5 py-1.5 rounded-full bg-white border border-sand text-taupe text-xs hover:text-espresso transition-colors">清空表格</button>
+          </div>
+        </div>
+        <div class="bg-cream rounded-2xl p-4 border border-sand/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div><div class="text-sm font-medium text-espresso">本次穿衣風格偏好</div><div class="text-xs text-taupe">推薦尺寸時將依據您的偏好調整寬鬆餘量</div></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-style-btn="slim" onclick="setSessionStyle('slim')" class="style-pill px-4 py-2 rounded-full text-xs font-medium border border-sand bg-white text-espresso transition-all">合身</button>
+            <button type="button" data-style-btn="regular" onclick="setSessionStyle('regular')" class="style-pill px-4 py-2 rounded-full text-xs font-medium border border-sand bg-white text-espresso transition-all">正常</button>
+            <button type="button" data-style-btn="oversize" onclick="setSessionStyle('oversize')" class="style-pill px-4 py-2 rounded-full text-xs font-medium border border-sand bg-white text-espresso transition-all">寬鬆 Oversize</button>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-sand bg-beige/30 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><div class="text-xs font-semibold text-espresso">商品尺寸表圖片（輔助對照）</div><p class="text-[11px] text-taupe mt-0.5">可先上傳官網尺寸表截圖對照參考，並於下方手動輸入數值。</p></div>
+            <div class="flex items-center gap-2"><label class="cursor-pointer px-3.5 py-1.5 rounded-full bg-white border border-sand text-xs font-medium text-espresso hover:bg-beige transition-colors">上傳尺寸表圖片<input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hidden" onchange="handlePhotoUpload(event, 'sizechart')" /></label><button type="button" id="btn-remove-sizechart" onclick="removePhoto('sizechart')" class="hidden text-xs text-red-700 hover:underline">移除</button></div>
+          </div>
+          <div id="sizechart-preview-wrap" class="hidden"><img id="sizechart-preview" class="max-h-56 rounded-xl border border-sand object-contain bg-white p-1" alt="商品尺寸表預覽" /></div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-cream px-4 py-3 rounded-xl border border-sand/70">
+          <span class="text-taupe">尺寸表數值單位（官網若標示「胸寬/腰寬」單面平量請選右側）：</span>
+          <div class="flex flex-wrap gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="unit-mode" value="full" checked onchange="onUnitModeChange()" class="accent-coffee" /><span class="font-medium text-espresso">成衣全圍 (cm)</span></label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="unit-mode" value="flat" onchange="onUnitModeChange()" class="accent-coffee" /><span class="font-medium text-espresso">平量單面 (胸/腰/臀/大腿自動 ×2)</span></label>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[740px]">
+            <thead><tr class="bg-beige/70 text-espresso border-b border-sand"><th class="p-2.5 text-left font-medium w-20">尺碼</th><th class="p-2.5 text-center font-medium">衣長</th><th class="p-2.5 text-center font-medium">袖長</th><th class="p-2.5 text-center font-medium">肩寬</th><th class="p-2.5 text-center font-medium"><span class="unit-circ-label">胸圍</span></th><th class="p-2.5 text-center font-medium"><span class="unit-circ-label">腰圍</span></th><th class="p-2.5 text-center font-medium"><span class="unit-circ-label">臀圍</span></th><th class="p-2.5 text-center font-medium">褲長</th><th class="p-2.5 text-center font-medium"><span class="unit-circ-label">大腿圍</span></th></tr></thead>
+            <tbody id="size-table-body" class="divide-y divide-sand/60"></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span class="text-xs text-taupe">僅需填寫該商品實際有的尺碼與欄位即可。</span>
+          <button type="button" onclick="saveGarmentToWardrobe()" class="px-5 py-2 rounded-full bg-white border border-coffee text-coffee text-xs font-medium hover:bg-beige transition-colors">將此衣服與尺寸表存至「我的衣櫃」</button>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-white to-beige/60 rounded-3xl border border-sand p-6 sm:p-8 shadow-soft space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-coffee text-cream text-xs flex items-center justify-center font-medium">3</span><h2 class="font-medium text-espresso text-base sm:text-lg">執行 AI 試穿與透明尺寸運算</h2></div>
+          <div id="ai-engine-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs"><span class="w-2 h-2 rounded-full bg-amber-500"></span>正在偵測本機 AI 轉接服務...</div>
+        </div>
+        <div id="tryon-loading-banner" class="hidden rounded-2xl bg-coffee/10 border border-coffee/30 p-4 flex items-center gap-3 text-espresso">
+          <svg class="w-5 h-5 text-coffee spinner shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <div class="text-xs sm:text-sm"><div class="font-semibold text-coffee-dark">AI 正在為您換裝合成中（約需 20～40 秒）...</div><div class="text-taupe text-xs mt-0.5">請保持終端機視窗開啟，也先不要重新整理或關閉網頁喔！</div></div>
+        </div>
+        <div class="flex flex-wrap gap-3 justify-end">
+          <button type="button" id="btn-start-tryon" onclick="startTryOnAndAnalyze()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-coffee text-cream font-medium text-sm sm:text-base hover:bg-coffee-dark transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+            <span id="btn-start-tryon-text">開始 AI 試穿</span>
+            <svg id="btn-start-tryon-arrow" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: RESULT -->
+    <section id="page-result" class="page-section hidden fade-in space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div><span class="text-xs tracking-widest text-coffee uppercase font-medium">Try-On & Fit Report</span><h1 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso mt-1" id="res-garment-title">試穿成果與尺寸分析</h1></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="downloadResultCard()" class="px-4 py-2 rounded-full bg-white border border-sand text-xs font-medium text-espresso hover:bg-beige transition-colors flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>儲存分析結果圖卡</button>
+          <button type="button" id="res-fav-btn" onclick="toggleCurrentFavorite()" class="px-4 py-2 rounded-full bg-white border border-sand text-xs font-medium text-espresso hover:bg-beige transition-colors flex items-center gap-1.5"><span id="res-fav-icon">♡</span><span id="res-fav-text">收藏結果</span></button>
+          <button type="button" onclick="tryAnotherGarment()" class="px-5 py-2 rounded-full bg-coffee text-cream text-xs font-medium hover:bg-coffee-dark transition-colors">再試穿其他衣服</button>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand pb-3">
+          <h2 class="font-medium text-espresso text-base">原始照片與 AI 試穿結果對照</h2>
+          <span id="res-ai-top-badge" class="text-xs px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900">AI 試穿生成：待檢查</span>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="rounded-2xl bg-cream border border-sand p-4 flex flex-col"><div class="text-xs font-medium text-taupe mb-2">1. 您的原始全身照</div><div class="h-72 rounded-xl bg-white border border-sand/60 flex items-center justify-center overflow-hidden"><img id="res-user-img" class="hidden w-full h-full object-contain" alt="原始全身照" /><span id="res-user-empty" class="text-xs text-taupe px-4 text-center">本次未上傳全身照</span></div></div>
+          <div class="rounded-2xl bg-cream border border-sand p-4 flex flex-col"><div class="text-xs font-medium text-taupe mb-2">2. 試穿服裝原圖</div><div class="h-72 rounded-xl bg-white border border-sand/60 flex items-center justify-center overflow-hidden"><img id="res-garment-img" class="hidden w-full h-full object-contain" alt="服裝原圖" /><span id="res-garment-empty" class="text-xs text-taupe px-4 text-center">本次未上傳服裝照</span></div></div>
+          <div class="rounded-2xl bg-beige/50 border-2 border-dashed border-coffee/40 p-4 flex flex-col"><div class="text-xs font-medium text-coffee mb-2 flex items-center justify-between"><span>3. AI 虛擬試穿照片</span><span id="res-ai-slot-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200">尚未生成</span></div><div id="res-ai-slot" class="h-72 rounded-xl bg-white/80 border border-sand flex flex-col items-center justify-center p-2 text-center overflow-hidden"><span class="text-xs text-taupe">等待運算結果...</span></div></div>
+        </div>
+      </div>
+      <div id="res-sizing-container" class="space-y-6"></div>
+    </section>
+
+    <!-- PAGE 5: WARDROBE -->
+    <section id="page-wardrobe" class="page-section hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div><span class="text-xs tracking-widest text-coffee uppercase font-medium">My Wardrobe & History</span><h1 class="font-editorial text-2xl sm:text-3xl font-semibold text-espresso mt-1">我的衣櫃</h1><p class="text-sm text-taupe mt-1">管理您上傳過的衣服、尺寸分析紀錄與收藏穿搭。</p></div>
+        <button type="button" onclick="navigate('tryon')" class="px-5 py-2.5 rounded-full bg-coffee text-cream text-xs font-medium hover:bg-coffee-dark transition-colors">+ 新增服裝與試穿</button>
+      </div>
+      <div class="flex gap-2 border-b border-sand pb-3 overflow-x-auto">
+        <button type="button" onclick="switchWardrobeTab('garments')" data-wtab="garments" class="wtab-btn px-5 py-2 rounded-full text-sm font-medium transition-all">保存的衣服</button>
+        <button type="button" onclick="switchWardrobeTab('records')" data-wtab="records" class="wtab-btn px-5 py-2 rounded-full text-sm font-medium transition-all">試穿紀錄</button>
+        <button type="button" onclick="switchWardrobeTab('favorites')" data-wtab="favorites" class="wtab-btn px-5 py-2 rounded-full text-sm font-medium transition-all">我的收藏</button>
+      </div>
+      <div id="wardrobe-content" class="min-h-[260px]"></div>
+    </section>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-cream/95 backdrop-blur-md border-t border-sand px-2 py-1.5 flex justify-around">
+    <button type="button" data-nav="home" onclick="navigate('home')" class="nav-btn-mobile flex flex-col items-center py-1 px-3 text-[11px]">首頁</button>
+    <button type="button" data-nav="tryon" onclick="navigate('tryon')" class="nav-btn-mobile flex flex-col items-center py-1 px-3 text-[11px]">試穿尺寸</button>
+    <button type="button" data-nav="profile" onclick="navigate('profile')" class="nav-btn-mobile flex flex-col items-center py-1 px-3 text-[11px]">身形資料</button>
+    <button type="button" data-nav="wardrobe" onclick="navigate('wardrobe')" class="nav-btn-mobile flex flex-col items-center py-1 px-3 text-[11px]">我的衣櫃</button>
+  </nav>
+
+  <div id="wardrobe-picker-modal" class="fixed inset-0 z-50 bg-espresso/40 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-cream rounded-3xl border border-sand max-w-2xl w-full max-h-[80vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="p-5 border-b border-sand flex items-center justify-between bg-white"><h3 class="font-editorial text-lg font-semibold text-espresso">從「我的衣櫃」選擇衣服</h3><button type="button" onclick="closeWardrobePicker()" class="w-8 h-8 rounded-full hover:bg-beige flex items-center justify-center text-taupe">✕</button></div>
+      <div id="wardrobe-picker-list" class="p-5 overflow-y-auto grid sm:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-sand bg-cream py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-taupe">
+      <div class="font-editorial text-espresso font-medium">MyFit AI · 穿之前，先看看適不適合自己。</div>
+      <div>本機儲存模式 · 保護隱私 · 已串接本機 AI 虛擬試穿轉接引擎</div>
+    </div>
+  </footer>
+  <script>
+    const STORAGE_KEYS = {
+      PROFILE: 'myfit_profile_v1',
+      GARMENTS: 'myfit_garments_v1',
+      RECORDS: 'myfit_records_v1'
+    };
+    const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+    const SIZE_FIELDS = ['length', 'sleeve', 'shoulder', 'chest', 'waist', 'hip', 'pantsLength', 'thigh'];
+    const CATEGORY_LABELS = { top: '上衣', outerwear: '外套', pants: '褲子', skirt: '裙子', dress: '洋裝' };
+    const STYLE_LABELS = { slim: '合身', regular: '正常', oversize: '寬鬆 Oversize' };
+
+    const appState = {
+      currentPage: 'home',
+      wardrobeTab: 'garments',
+      isGenerating: false,
+      profile: {
+        height: '', weight: '', shoulder: '', chest: '', waist: '',
+        hip: '', arm: '', thigh: '', inseam: '', fitPreference: 'regular'
+      },
+      session: {
+        userPhoto: '', garmentPhoto: '', sizeChartPhoto: '',
+        fitPreference: 'regular', unitMode: 'full'
+      },
+      garments: [],
+      records: [],
+      currentRecordId: null
+    };
+
+    const MyFitTryOnEngine = {
+      endpoint: (window.location.protocol === 'file:' ? 'http://127.0.0.1:5001' : '') + '/tryon',
+      healthEndpoint: (window.location.protocol === 'file:' ? 'http://127.0.0.1:5001' : '') + '/health',
+      enabled: true,
+      online: false,
+      async checkHealth() {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(function () { controller.abort(); }, 2000);
+          const res = await fetch(this.healthEndpoint, { method: 'GET', signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) { this.online = true; return true; }
+        } catch (e) { this.online = false; }
+        this.online = false;
+        return false;
+      },
+      async generateTryOn(payload) {
+        if (!payload.userPhoto || !payload.garmentPhoto) {
+          return {
+            enabled: true, status: 'missing_photos', resultImageUrl: null,
+            message: '本次未同時上傳全身照與服裝照，僅顯示尺寸比對分析。'
+          };
+        }
+        try {
+          const catDesMap = {
+            top: 'upper body shirt top',
+            outerwear: 'outerwear jacket coat',
+            pants: 'lower body pants trousers',
+            skirt: 'lower body skirt',
+            dress: 'full body dress'
+          };
+          const garmentDes = (payload.garmentName ? payload.garmentName + ', ' : '') +
+            (catDesMap[payload.category] || 'fashionable outfit');
+          const response = await fetch(this.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              person_image: payload.userPhoto,
+              garment_image: payload.garmentPhoto,
+              garment_des: garmentDes
+            })
+          });
+          const data = await response.json().catch(function () { return {}; });
+          if (!response.ok || !data.success || !data.image) {
+            throw new Error(data.error || ('轉接伺服器回傳錯誤（HTTP ' + response.status + '）'));
+          }
+          const compressedResult = await compressDataUrl(data.image, 900, 0.86);
+          return {
+            enabled: true, status: 'success',
+            resultImageUrl: compressedResult,
+            message: '已完成 AI 虛擬試穿合成（IDM-VTON）'
+          };
+        } catch (err) {
+          let errMsg = err.message || 'AI 試穿生成失敗';
+          if (errMsg.indexOf('Failed to fetch') !== -1 || errMsg.indexOf('Load failed') !== -1) {
+            errMsg = '無法連線至本機轉接服務 (http://127.0.0.1:5001)，請確認終端機的 tryon_server.py 是否有開啟。';
+          }
+          return { enabled: true, status: 'error', resultImageUrl: null, message: errMsg };
+        }
+      }
+    };
+
+    async function updateEngineStatusUI() {
+      const online = await MyFitTryOnEngine.checkHealth();
+      const homeEl = document.getElementById('home-engine-status');
+      const badge = document.getElementById('ai-engine-badge');
+      if (homeEl) {
+        homeEl.textContent = online ? '已連線 (本機服務就緒)' : '未連線 (請開 tryon_server)';
+        homeEl.className = online
+          ? 'font-medium text-emerald-700 mt-1 text-xs'
+          : 'font-medium text-amber-800 mt-1 text-xs';
+      }
+      if (badge) {
+        if (online) {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ' +
+            'bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>' +
+            'AI 虛擬試穿引擎：已連線（上衣 + 褲裙雙模型就緒）';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ' +
+            'bg-amber-50 border border-amber-200 text-amber-900 text-xs';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>' +
+            '尚未偵測到本機轉接服務（請確認終端機已啟動 tryon_server.py）';
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = type === 'error' ? '⚠' : '✓';
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3600);
+    }
+
+    function safeSaveStorage(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (e) { showToast('瀏覽器本機儲存空間已滿，建議刪除部分舊紀錄後再試。', 'error'); return false; }
+    }
+
+    function loadAllData() {
+      try {
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE));
+        if (p) appState.profile = Object.assign({}, appState.profile, p);
+        const g = JSON.parse(localStorage.getItem(STORAGE_KEYS.GARMENTS));
+        if (Array.isArray(g)) appState.garments = g;
+        const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS));
+        if (Array.isArray(r)) appState.records = r;
+      } catch (e) {}
+      appState.session.fitPreference = appState.profile.fitPreference || 'regular';
+    }
+
+    function compressDataUrl(dataUrl, maxDim, quality) {
+      const maxSize = maxDim || 900, q = quality || 0.85;
+      return new Promise(function (resolve) {
+        const img = new Image();
+        img.onerror = function () { resolve(dataUrl); };
+        img.onload = function () {
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+          }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', q));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    function compressImageFile(file, maxDim, quality) {
+      const maxSize = maxDim || 900, q = quality || 0.82;
+      return new Promise(function (resolve, reject) {
+        if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+          return reject(new Error('僅支援 JPG、PNG、WEBP 格式圖片'));
+        }
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error('讀取圖片失敗')); };
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onerror = function () { reject(new Error('無法解析圖片檔案')); };
+          img.onload = function () {
+            let w = img.width, h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL(file.type === 'image/png' ? 'image/jpeg' : file.type, q));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function navigate(page) {
+      appState.currentPage = page;
+      document.querySelectorAll('.page-section').forEach(function (sec) { sec.classList.add('hidden'); });
+      const target = document.getElementById('page-' + page);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        const active = btn.dataset.nav === page;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-espresso', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-taupe', !active);
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(function (btn) {
+        const active = btn.dataset.nav === page;
+        btn.classList.toggle('text-coffee', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-taupe', !active);
+      });
+      if (page === 'home') { renderHomeStatus(); updateEngineStatusUI(); }
+      if (page === 'profile') renderProfileForm();
+      if (page === 'tryon') { renderTryOnStatus(); updateEngineStatusUI(); }
+      if (page === 'wardrobe') renderWardrobe();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function navigateWardrobeTab(tab) { appState.wardrobeTab = tab; navigate('wardrobe'); }
+
+    function renderHomeStatus() {
+      const filled = ['height', 'shoulder', 'chest', 'waist', 'hip']
+        .filter(function (k) { return parseFloat(appState.profile[k]) > 0; }).length;
+      const badge = document.getElementById('home-profile-badge');
+      if (filled === 0) {
+        badge.textContent = '尚未設定身形';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-beige text-coffee font-medium';
+      } else if (filled < 4) {
+        badge.textContent = '已填寫部分 (' + filled + '/5 重點)';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium';
+      } else {
+        badge.textContent = '身形資料已就緒';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium';
+      }
+      document.getElementById('home-style-pref').textContent = STYLE_LABELS[appState.profile.fitPreference || 'regular'];
+      document.getElementById('home-garment-count').textContent = appState.garments.length + ' 件';
+      document.getElementById('home-record-count').textContent = appState.records.length + ' 筆';
+    }
+
+    function renderProfileForm() {
+      const p = appState.profile;
+      ['height', 'weight', 'shoulder', 'chest', 'waist', 'hip', 'arm', 'thigh', 'inseam'].forEach(function (k) {
+        const el = document.getElementById('pf-' + k);
+        if (el) el.value = (p[k] !== undefined && p[k] !== null) ? p[k] : '';
+      });
+      const r = document.querySelector('input[name="pf-style"][value="' + (p.fitPreference || 'regular') + '"]');
+      if (r) r.checked = true;
+    }
+    function collectProfileFromForm() {
+      const p = {};
+      ['height', 'weight', 'shoulder', 'chest', 'waist', 'hip', 'arm', 'thigh', 'inseam'].forEach(function (k) {
+        const v = document.getElementById('pf-' + k).value.trim();
+        p[k] = v === '' ? '' : parseFloat(v);
+      });
+      const cs = document.querySelector('input[name="pf-style"]:checked');
+      p.fitPreference = cs ? cs.value : 'regular';
+      return p;
+    }
+    function saveProfile(e) {
+      if (e) e.preventDefault();
+      appState.profile = collectProfileFromForm();
+      appState.session.fitPreference = appState.profile.fitPreference;
+      safeSaveStorage(STORAGE_KEYS.PROFILE, appState.profile);
+      showToast('個人身形資料已儲存');
+      renderHomeStatus();
+    }
+    function saveProfileAndGo() { saveProfile(); navigate('tryon'); }
+    function fillSampleProfile() {
+      appState.profile = {
+        height: 165, weight: 54, shoulder: 39, chest: 86, waist: 68,
+        hip: 92, arm: 54, thigh: 51, inseam: 74, fitPreference: 'regular'
+      };
+      renderProfileForm();
+      showToast('已填入示範身形數據，請記得點擊「儲存身形資料」');
+    }
+    function clearProfile() {
+      appState.profile = {
+        height: '', weight: '', shoulder: '', chest: '', waist: '',
+        hip: '', arm: '', thigh: '', inseam: '', fitPreference: 'regular'
+      };
+      safeSaveStorage(STORAGE_KEYS.PROFILE, appState.profile);
+      renderProfileForm();
+      showToast('已清除個人身形資料');
+    }
+    function toggleMeasureGuide() { document.getElementById('measure-guide').classList.toggle('hidden'); }
+
+    function buildSizeTableUI() {
+      let html = '';
+      SIZES.forEach(function (sz) {
+        let cells = '';
+        SIZE_FIELDS.forEach(function (f) {
+          cells += '<td class="p-1.5"><input type="number" step="0.5" min="10" max="220" id="sz-' + sz + '-' + f +
+            '" placeholder="-" class="w-full px-2 py-1.5 rounded-lg bg-cream border border-sand/80 ' +
+            'text-center text-xs focus:outline-none focus:border-coffee" /></td>';
+        });
+        html += '<tr class="hover:bg-cream/60"><td class="p-2 font-semibold text-espresso">' + sz + '</td>' + cells + '</tr>';
+      });
+      document.getElementById('size-table-body').innerHTML = html;
+    }
+    function renderTryOnStatus() {
+      const m = ['shoulder', 'chest', 'waist', 'hip'].filter(function (k) { return parseFloat(appState.profile[k]) > 0; });
+      const el = document.getElementById('tryon-profile-status');
+      el.innerHTML = m.length >= 2
+        ? '<span class="text-emerald-800 font-medium">✓ 已連結身形資料</span>（已填 ' + m.length + ' 項關鍵圍度）'
+        : '<button type="button" onclick="navigate(\'profile\')" class="text-amber-800 underline font-medium">' +
+          '⚠ 尚未填寫足夠身形圍度，點此前往填寫</button>';
+      setSessionStyle(appState.session.fitPreference || 'regular');
+    }
+    function setSessionStyle(style) {
+      appState.session.fitPreference = style;
+      document.querySelectorAll('.style-pill').forEach(function (btn) {
+        const active = btn.dataset.styleBtn === style;
+        btn.classList.toggle('bg-coffee', active);
+        btn.classList.toggle('text-cream', active);
+        btn.classList.toggle('border-coffee', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-espresso', !active);
+        btn.classList.toggle('border-sand', !active);
+      });
+    }
+    function onUnitModeChange() {
+      const c = document.querySelector('input[name="unit-mode"]:checked');
+      appState.session.unitMode = c ? c.value : 'full';
+      const isFlat = appState.session.unitMode === 'flat';
+      const labels = ['胸圍', '腰圍', '臀圍', '大腿圍'];
+      const flatLabels = ['胸寬(平量)', '腰寬(平量)', '臀寬(平量)', '大腿寬(平量)'];
+      document.querySelectorAll('.unit-circ-label').forEach(function (el, idx) {
+        el.textContent = isFlat ? flatLabels[idx] : labels[idx];
+      });
+    }
+    function onCategoryChange() {
+      const cat = document.getElementById('garment-category').value;
+      const hintMap = {
+        top: '建議填寫：衣長、袖長、肩寬、胸圍',
+        outerwear: '建議填寫：衣長、袖長、肩寬、胸圍',
+        pants: '建議填寫：腰圍、臀圍、褲長、大腿圍',
+        skirt: '建議填寫：腰圍、臀圍、衣長(裙長)',
+        dress: '建議填寫：衣長、肩寬、胸圍、腰圍、臀圍'
+      };
+      showToast('已切換為「' + CATEGORY_LABELS[cat] + '」，' + hintMap[cat]);
+    }
+    function handlePhotoUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageFile(file).then(function (dataUrl) {
+        if (target === 'user') { appState.session.userPhoto = dataUrl; renderPhotoPreview('user', dataUrl); showToast('全身照片已上傳'); }
+        else if (target === 'garment') { appState.session.garmentPhoto = dataUrl; renderPhotoPreview('garment', dataUrl); showToast('服裝照片已上傳'); }
+        else if (target === 'sizechart') { appState.session.sizeChartPhoto = dataUrl; renderPhotoPreview('sizechart', dataUrl); showToast('尺寸表圖片已上傳'); }
+      }).catch(function (err) { showToast(err.message || '圖片上傳失敗', 'error'); });
+      event.target.value = '';
+    }
+    function renderPhotoPreview(target, dataUrl) {
+      if (target === 'sizechart') {
+        const w = document.getElementById('sizechart-preview-wrap');
+        const img = document.getElementById('sizechart-preview');
+        const rm = document.getElementById('btn-remove-sizechart');
+        if (dataUrl) { img.src = dataUrl; w.classList.remove('hidden'); rm.classList.remove('hidden'); }
+        else { img.src = ''; w.classList.add('hidden'); rm.classList.add('hidden'); }
+        return;
+      }
+      const emptyEl = document.getElementById(target + '-photo-empty');
+      const imgEl = document.getElementById(target + '-photo-preview');
+      const reupEl = document.getElementById(target + '-photo-reupload');
+      const rmBtn = document.getElementById('btn-remove-' + target + '-photo');
+      if (dataUrl) {
+        imgEl.src = dataUrl; imgEl.classList.remove('hidden');
+        reupEl.classList.remove('hidden'); rmBtn.classList.remove('hidden'); emptyEl.classList.add('hidden');
+      } else {
+        imgEl.src = ''; imgEl.classList.add('hidden');
+        reupEl.classList.add('hidden'); rmBtn.classList.add('hidden'); emptyEl.classList.remove('hidden');
+      }
+    }
+    function removePhoto(target) {
+      if (target === 'user') appState.session.userPhoto = '';
+      if (target === 'garment') appState.session.garmentPhoto = '';
+      if (target === 'sizechart') appState.session.sizeChartPhoto = '';
+      renderPhotoPreview(target, '');
+      showToast('已刪除照片');
+    }
+    function collectSizeChartFromTable() {
+      const sizesData = {};
+      SIZES.forEach(function (sz) {
+        const row = {}; let hasAny = false;
+        SIZE_FIELDS.forEach(function (f) {
+          const val = document.getElementById('sz-' + sz + '-' + f).value.trim();
+          if (val !== '' && !isNaN(parseFloat(val))) { row[f] = parseFloat(val); hasAny = true; }
+        });
+        if (hasAny) sizesData[sz] = row;
+      });
+      return sizesData;
+    }
+    function fillSizeChartToTable(sizesData) {
+      const data = sizesData || {};
+      SIZES.forEach(function (sz) {
+        SIZE_FIELDS.forEach(function (f) {
+          document.getElementById('sz-' + sz + '-' + f).value =
+            (data[sz] && data[sz][f] !== undefined) ? data[sz][f] : '';
+        });
+      });
+    }
+    function clearSizeChart() { fillSizeChartToTable({}); showToast('已清空尺寸表數據'); }
+    function loadSampleSizeChart() {
+      const cat = document.getElementById('garment-category').value;
+      const samples = {
+        top: {
+          name: '簡約棉質寬鬆襯衫（範例）',
+          sizes: {
+            XS: { length: 63, sleeve: 53, shoulder: 40, chest: 94, waist: 92 },
+            S: { length: 65, sleeve: 54, shoulder: 42, chest: 100, waist: 98 },
+            M: { length: 67, sleeve: 55.5, shoulder: 44, chest: 106, waist: 104 },
+            L: { length: 69, sleeve: 57, shoulder: 46, chest: 112, waist: 110 },
+            XL: { length: 71, sleeve: 58.5, shoulder: 48, chest: 118, waist: 116 }
+          }
+        },
+        outerwear: {
+          name: '燕麥色羊毛西裝外套（範例）',
+          sizes: {
+            S: { length: 70, sleeve: 56, shoulder: 41, chest: 102, waist: 98 },
+            M: { length: 72, sleeve: 57.5, shoulder: 43, chest: 108, waist: 104 },
+            L: { length: 74, sleeve: 59, shoulder: 45, chest: 114, waist: 110 },
+            XL: { length: 76, sleeve: 60.5, shoulder: 47, chest: 120, waist: 116 }
+          }
+        },
+        pants: {
+          name: '高腰直筒垂墜西裝褲（範例）',
+          sizes: {
+            XS: { waist: 64, hip: 92, pantsLength: 98, thigh: 55 },
+            S: { waist: 68, hip: 96, pantsLength: 100, thigh: 57 },
+            M: { waist: 72, hip: 100, pantsLength: 102, thigh: 59 },
+            L: { waist: 76, hip: 104, pantsLength: 104, thigh: 61 },
+            XL: { waist: 80, hip: 108, pantsLength: 105, thigh: 63 }
+          }
+        },
+        skirt: {
+          name: '米白 A 字傘襬中長裙（範例）',
+          sizes: { S: { length: 76, waist: 67, hip: 96 }, M: { length: 78, waist: 71, hip: 100 }, L: { length: 80, waist: 75, hip: 104 } }
+        },
+        dress: {
+          name: '法式收腰亞麻洋裝（範例）',
+          sizes: {
+            S: { length: 106, sleeve: 28, shoulder: 37, chest: 90, waist: 72, hip: 98 },
+            M: { length: 108, sleeve: 29, shoulder: 39, chest: 95, waist: 77, hip: 103 },
+            L: { length: 110, sleeve: 30, shoulder: 41, chest: 100, waist: 82, hip: 108 }
+          }
+        }
+      };
+      const sample = samples[cat] || samples.top;
+      document.querySelector('input[name="unit-mode"][value="full"]').checked = true;
+      onUnitModeChange();
+      if (!document.getElementById('garment-name').value.trim()) {
+        document.getElementById('garment-name').value = sample.name;
+      }
+      fillSizeChartToTable(sample.sizes);
+      showToast('已載入「' + CATEGORY_LABELS[cat] + '」範例尺寸表（可自由修改）');
+    }
+    function saveGarmentToWardrobe(silent) {
+      const name = document.getElementById('garment-name').value.trim() || '未命名服飾';
+      const category = document.getElementById('garment-category').value;
+      const garment = {
+        id: 'g_' + Date.now(), name: name, category: category,
+        image: appState.session.garmentPhoto || '',
+        sizeChartImage: appState.session.sizeChartPhoto || '',
+        unitMode: appState.session.unitMode,
+        sizes: collectSizeChartFromTable(),
+        createdAt: new Date().toISOString()
+      };
+      appState.garments.unshift(garment);
+      safeSaveStorage(STORAGE_KEYS.GARMENTS, appState.garments);
+      if (!silent) showToast('已將「' + name + '」保存至我的衣櫃');
+      return garment;
+    }
+
+    function getEaseTargets(category, style) {
+      const isOuter = category === 'outerwear';
+      const isBottom = category === 'pants' || category === 'skirt';
+      const isDress = category === 'dress';
+      const shoulderMap = {
+        slim: { ideal: isOuter ? 2.0 : 0.5, min: -1.0, max: isOuter ? 3.5 : 2.2 },
+        regular: { ideal: isOuter ? 3.5 : 2.0, min: 0.0, max: isOuter ? 6.0 : 4.5 },
+        oversize: { ideal: isOuter ? 7.0 : 5.5, min: 2.5, max: 11.0 }
+      };
+      const chestMap = {
+        slim: { ideal: isOuter ? 9 : 5, min: isOuter ? 5 : 2, max: isOuter ? 14 : 9 },
+        regular: { ideal: isOuter ? 16 : 11, min: isOuter ? 10 : 6, max: isOuter ? 24 : 17 },
+        oversize: { ideal: isOuter ? 25 : 20, min: isOuter ? 18 : 14, max: 35 }
+      };
+      const waistBottom = {
+        slim: { ideal: 1.5, min: 0.0, max: 3.5 },
+        regular: { ideal: 3.0, min: 1.0, max: 6.0 },
+        oversize: { ideal: 6.0, min: 3.0, max: 11.0 }
+      };
+      const waistDress = {
+        slim: { ideal: 4.0, min: 1.0, max: 8.0 },
+        regular: { ideal: 8.0, min: 4.0, max: 14.0 },
+        oversize: { ideal: 15.0, min: 9.0, max: 26.0 }
+      };
+      const waistTop = {
+        slim: { ideal: 7.0, min: 2.0, max: 14.0 },
+        regular: { ideal: 15.0, min: 8.0, max: 24.0 },
+        oversize: { ideal: 24.0, min: 15.0, max: 38.0 }
+      };
+      const hipBottom = {
+        slim: { ideal: 4.0, min: 1.5, max: 8.0 },
+        regular: { ideal: 8.0, min: 4.0, max: 14.0 },
+        oversize: { ideal: 14.0, min: 8.0, max: 24.0 }
+      };
+      const hipTop = {
+        slim: { ideal: 4.0, min: 0.0, max: 10.0 },
+        regular: { ideal: 8.0, min: 2.0, max: 16.0 },
+        oversize: { ideal: 14.0, min: 6.0, max: 26.0 }
+      };
+      const thighMap = {
+        slim: { ideal: 3.5, min: 1.0, max: 6.5 },
+        regular: { ideal: 7.5, min: 4.0, max: 12.0 },
+        oversize: { ideal: 13.0, min: 8.0, max: 22.0 }
+      };
+      const sleeveMap = {
+        slim: { ideal: 0.0, min: -2.5, max: 2.5 },
+        regular: { ideal: 1.5, min: -1.5, max: 4.5 },
+        oversize: { ideal: 3.5, min: 0.0, max: 7.5 }
+      };
+      return {
+        shoulder: shoulderMap[style],
+        chest: chestMap[style],
+        waist: (isBottom ? waistBottom : (isDress ? waistDress : waistTop))[style],
+        hip: ((isBottom || isDress) ? hipBottom : hipTop)[style],
+        thigh: thighMap[style],
+        sleeve: sleeveMap[style]
+      };
+    }
+
+    function evaluateSingleDimension(label, bodyVal, garmentVal, rule, weight) {
+      if (!(bodyVal > 0) || !(garmentVal > 0)) return null;
+      const w = weight || 1, diff = Number((garmentVal - bodyVal).toFixed(1));
+      const ideal = rule.ideal, min = rule.min, max = rule.max;
+      let status = '適中', tone = 'good', score = 100;
+      if (diff < min) {
+        const d = min - diff;
+        if (d <= 1.5) { status = '略合身偏緊'; tone = 'warn'; score = Math.max(55, 82 - d * 15); }
+        else { status = '偏緊風險'; tone = 'risk'; score = Math.max(10, 55 - (d - 1.5) * 14); }
+      } else if (diff > max) {
+        const e = diff - max;
+        if (e <= 2.5) { status = '略寬鬆'; tone = 'warn'; score = Math.max(60, 85 - e * 8); }
+        else { status = '過寬風險'; tone = 'risk'; score = Math.max(20, 60 - (e - 2.5) * 8); }
+      } else {
+        const dist = Math.abs(diff - ideal), half = Math.max(1, (max - min) / 2);
+        score = Math.round(100 - (dist / half) * 14);
+        status = dist <= half * 0.45 ? '非常合適' : (diff < ideal ? '合身舒適' : '舒適微寬');
+      }
+      return {
+        label: label, bodyVal: bodyVal, garmentVal: garmentVal, diff: diff,
+        status: status, tone: tone, score: Math.round(score), weight: w,
+        detailText: '成衣 ' + garmentVal + ' cm vs 您的身形 ' + bodyVal + ' cm（餘量 ' +
+          (diff >= 0 ? '+' : '') + diff + ' cm，建議 ' + (min >= 0 ? '+' : '') + min + '~+' + max + ' cm）'
+      };
+    }
+
+    function evaluateLengthDimension(category, style, profile, sizeData) {
+      const height = parseFloat(profile.height), inseam = parseFloat(profile.inseam);
+      const results = { garmentLength: null, sleeveLength: null, pantsLength: null };
+      if (parseFloat(profile.arm) > 0 && sizeData.sleeve > 0) {
+        results.sleeveLength = evaluateSingleDimension('袖長', parseFloat(profile.arm), sizeData.sleeve, getEaseTargets(category, style).sleeve, 0.7);
+      }
+      if (sizeData.length > 0 && height > 0) {
+        let target = height * 0.365, minDiff = -5, maxDiff = 6;
+        if (category === 'outerwear') { target = height * 0.40 + (style === 'oversize' ? 4 : 0); minDiff = -6; maxDiff = 9; }
+        else if (category === 'top') { target = height * 0.365 + (style === 'oversize' ? 4 : (style === 'slim' ? -2 : 0)); }
+        else if (category === 'dress') { target = height * 0.56; minDiff = -18; maxDiff = 22; }
+        else if (category === 'skirt') { target = height * 0.34; minDiff = -14; maxDiff = 24; }
+        target = Number(target.toFixed(1));
+        const diff = Number((sizeData.length - target).toFixed(1));
+        let status = '比例適中', tone = 'good', score = 92;
+        if (category === 'dress' || category === 'skirt') {
+          const ratio = sizeData.length / height;
+          status = category === 'dress'
+            ? (ratio < 0.50 ? '短版膝上設計' : (ratio < 0.62 ? '及膝優雅長度' : '過膝長洋裝'))
+            : (ratio < 0.28 ? '迷你短裙比例' : (ratio < 0.44 ? '過膝中長裙比例' : '長裙落地感'));
+          score = 90;
+        } else if (diff < minDiff) { status = '衣長偏短（可能露腰）'; tone = 'warn'; score = 72; }
+        else if (diff > maxDiff) { status = '衣長偏長（蓋臀比例）'; tone = 'warn'; score = 76; }
+        results.garmentLength = {
+          label: category === 'skirt' ? '裙長' : '衣長', garmentVal: sizeData.length,
+          targetRef: target, diff: diff, status: status, tone: tone, score: score, weight: 0.6,
+          detailText: '成衣衣長 ' + sizeData.length + ' cm（依身高 ' + height + ' cm 估算約 ' + target + ' cm）'
+        };
+      }
+      if (sizeData.pantsLength > 0 && (inseam > 0 || height > 0)) {
+        const rise = height > 0 ? Number((height * 0.165).toFixed(1)) : 27;
+        const targetOut = inseam > 0 ? Number((inseam + rise).toFixed(1)) : Number((height * 0.605).toFixed(1));
+        const diff = Number((sizeData.pantsLength - targetOut).toFixed(1));
+        let status = '褲長適中', tone = 'good', score = 95;
+        if (diff < -6) { status = '明顯偏短（約八至九分）'; tone = 'warn'; score = 72; }
+        else if (diff < -2.5) { status = '略短（九分露踝效果）'; score = 86; }
+        else if (diff > 5) { status = '褲長偏長（可能拖地需修改）'; tone = 'risk'; score = 65; }
+        else if (diff > 2.5) { status = '略長（適合搭配厚底/高跟鞋）'; tone = 'warn'; score = 82; }
+        results.pantsLength = {
+          label: '褲長', garmentVal: sizeData.pantsLength, targetRef: targetOut,
+          diff: diff, status: status, tone: tone, score: score, weight: 0.85,
+          detailText: '成衣褲長 ' + sizeData.pantsLength + ' cm vs 估算合適褲長 ' + targetOut + ' cm'
+        };
+      }
+      return results;
+    }
+
+    function runSizeRecommendation(profile, rawSizes, category, style, unitMode) {
+      const easeRules = getEaseTargets(category, style), factor = unitMode === 'flat' ? 2 : 1, normalizedSizes = {};
+      Object.keys(rawSizes).forEach(function (sz) {
+        const r = rawSizes[sz];
+        normalizedSizes[sz] = {
+          length: r.length, sleeve: r.sleeve, shoulder: r.shoulder,
+          chest: r.chest ? r.chest * factor : undefined,
+          waist: r.waist ? r.waist * factor : undefined,
+          hip: r.hip ? r.hip * factor : undefined,
+          pantsLength: r.pantsLength,
+          thigh: r.thigh ? r.thigh * factor : undefined
+        };
+      });
+      const weightByCat = {
+        top: { shoulder: 1.3, chest: 1.5, waist: 0.8, hip: 0.5 },
+        outerwear: { shoulder: 1.4, chest: 1.5, waist: 0.8, hip: 0.5 },
+        pants: { waist: 1.6, hip: 1.4, thigh: 1.1, shoulder: 0, chest: 0 },
+        skirt: { waist: 1.6, hip: 1.4, shoulder: 0, chest: 0 },
+        dress: { shoulder: 1.1, chest: 1.4, waist: 1.3, hip: 1.2 }
+      }[category];
+      const evaluatedSizes = [];
+      SIZES.forEach(function (sz) {
+        const g = normalizedSizes[sz]; if (!g) return;
+        const dims = {
+          shoulder: weightByCat.shoulder > 0 ? evaluateSingleDimension('肩寬', parseFloat(profile.shoulder), g.shoulder, easeRules.shoulder, weightByCat.shoulder) : null,
+          chest: weightByCat.chest > 0 ? evaluateSingleDimension('胸圍', parseFloat(profile.chest), g.chest, easeRules.chest, weightByCat.chest) : null,
+          waist: evaluateSingleDimension('腰圍', parseFloat(profile.waist), g.waist, easeRules.waist, weightByCat.waist || 1),
+          hip: evaluateSingleDimension('臀圍', parseFloat(profile.hip), g.hip, easeRules.hip, weightByCat.hip || 0.8),
+          thigh: category === 'pants' ? evaluateSingleDimension('大腿圍', parseFloat(profile.thigh), g.thigh, easeRules.thigh, 1.0) : null
+        };
+        const lengths = evaluateLengthDimension(category, style, profile, g);
+        const coreDims = [dims.shoulder, dims.chest, dims.waist, dims.hip, dims.thigh].filter(Boolean);
+        if (coreDims.length === 0) return;
+        const allEvaluated = coreDims.concat([lengths.sleeveLength, lengths.garmentLength, lengths.pantsLength]).filter(Boolean);
+        let wSum = 0, tWeight = 0;
+        allEvaluated.forEach(function (d) { wSum += d.score * d.weight; tWeight += d.weight; });
+        const tightRisks = coreDims.filter(function (d) { return d.tone === 'risk' && d.diff < 0; }).length;
+        const finalScore = Math.max(5, Math.min(99, Math.round((tWeight > 0 ? wSum / tWeight : 0) - tightRisks * 10)));
+        evaluatedSizes.push({ size: sz, score: finalScore, coreMatchCount: coreDims.length, dims: dims, lengths: lengths, raw: g });
+      });
+      if (evaluatedSizes.length === 0) {
+        return {
+          valid: false,
+          reason: '無法進行精準比對：請確認「個人身形資料」至少填寫肩寬/胸圍/腰圍/臀圍等圍度，且「商品尺寸表」有輸入對應尺碼數值。'
+        };
+      }
+      evaluatedSizes.sort(function (a, b) { return b.score - a.score; });
+      const best = evaluatedSizes[0], second = evaluatedSizes[1] || null, reasons = [], risks = [];
+      function inspectDim(d, name) {
+        if (!d) return;
+        const ds = (d.diff >= 0 ? '+' : '') + d.diff;
+        if (d.tone === 'good') reasons.push(name + '合適（' + d.status + '，餘量 ' + ds + ' cm）');
+        else if (d.tone === 'warn') risks.push(name + d.status + '（餘量 ' + ds + ' cm，可評估活動舒適度）');
+        else risks.push('⚠ ' + name + '有「' + d.status + '」風險（實際差異 ' + ds + ' cm）');
+      }
+      inspectDim(best.dims.shoulder, '肩寬');
+      inspectDim(best.dims.chest, '胸圍');
+      inspectDim(best.dims.waist, '腰圍');
+      inspectDim(best.dims.hip, '臀圍');
+      inspectDim(best.dims.thigh, '大腿圍');
+      if (best.lengths.garmentLength) {
+        const gl = best.lengths.garmentLength;
+        if (gl.tone === 'good') reasons.push(gl.label + '呈現「' + gl.status + '」'); else risks.push(gl.label + gl.status);
+      }
+      if (best.lengths.sleeveLength) {
+        const sl = best.lengths.sleeveLength;
+        if (sl.tone === 'good') reasons.push('袖長' + sl.status); else risks.push('袖長' + sl.status);
+      }
+      if (best.lengths.pantsLength) {
+        const pl = best.lengths.pantsLength;
+        if (pl.tone === 'good') reasons.push('褲長「' + pl.status + '」'); else risks.push('褲長提醒：' + pl.status);
+      }
+      return {
+        valid: true, category: category, style: style, unitMode: unitMode,
+        best: best, second: second, allRanked: evaluatedSizes,
+        reasons: reasons.length ? reasons : ['在現有維度中整體誤差最小。'],
+        risks: risks.length ? risks : ['各項關鍵尺寸均在理想區間內，無明顯不合風險。']
+      };
+    }
+
+    function setTryOnLoading(loading, hasBoth) {
+      appState.isGenerating = loading;
+      const btn = document.getElementById('btn-start-tryon');
+      const txt = document.getElementById('btn-start-tryon-text');
+      const arr = document.getElementById('btn-start-tryon-arrow');
+      const banner = document.getElementById('tryon-loading-banner');
+      btn.disabled = loading;
+      txt.textContent = loading ? (hasBoth ? 'AI 正在為您換裝合成中（約需 20~40 秒）...' : '正在分析尺寸數據...') : '開始 AI 試穿';
+      if (arr) arr.classList.toggle('hidden', loading);
+      if (banner) banner.classList.toggle('hidden', !(loading && hasBoth));
+    }
+
+    async function startTryOnAndAnalyze() {
+      if (appState.isGenerating) return;
+      const name = document.getElementById('garment-name').value.trim() || '未命名服飾';
+      const category = document.getElementById('garment-category').value;
+      const style = appState.session.fitPreference || 'regular';
+      const unitMode = appState.session.unitMode || 'full';
+      const sizes = collectSizeChartFromTable();
+      if (Object.keys(sizes).length === 0) return showToast('請至少輸入一個尺碼（例如 S 或 M）的商品尺寸數據', 'error');
+      const analysis = runSizeRecommendation(appState.profile, sizes, category, style, unitMode);
+      if (!analysis.valid) {
+        showToast(analysis.reason, 'error');
+        if (confirm(analysis.reason + '\n\n是否前往「個人身形資料」頁面補齊圍度？')) navigate('profile');
+        return;
+      }
+      const hasBoth = Boolean(appState.session.userPhoto && appState.session.garmentPhoto);
+      setTryOnLoading(true, hasBoth);
+      let engineResult;
+      try {
+        engineResult = await MyFitTryOnEngine.generateTryOn({
+          userPhoto: appState.session.userPhoto,
+          garmentPhoto: appState.session.garmentPhoto,
+          category: category,
+          garmentName: name
+        });
+      } finally { setTryOnLoading(false, false); }
+      if (engineResult.status === 'success') showToast('AI 虛擬試穿合成完成！');
+      else if (engineResult.status === 'error') showToast('AI 換裝失敗：' + engineResult.message, 'error');
+      const record = {
+        id: 'rec_' + Date.now(), createdAt: new Date().toISOString(),
+        garmentName: name, garmentCategory: category,
+        userPhoto: appState.session.userPhoto || '',
+        garmentPhoto: appState.session.garmentPhoto || '',
+        fitPreference: style, aiEngineResult: engineResult,
+        analysis: analysis, isFavorite: false
+      };
+      appState.records.unshift(record);
+      safeSaveStorage(STORAGE_KEYS.RECORDS, appState.records);
+      appState.currentRecordId = record.id;
+      renderResultPage(record);
+      navigate('result');
+    }
+
+    function toneBadgeClass(tone) {
+      if (tone === 'good') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (tone === 'warn') return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-red-50 text-red-800 border-red-200';
+    }
+    function renderDimensionCard(title, dimObj, fallbackText) {
+      if (!dimObj) {
+        return '<div class="p-4 rounded-2xl bg-cream/70 border border-sand/70 flex flex-col justify-between">' +
+          '<div class="flex items-center justify-between"><span class="text-sm font-medium text-espresso">' + title + '</span>' +
+          '<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-beige text-taupe">未比對</span></div>' +
+          '<p class="text-xs text-taupe mt-2">' + (fallbackText || '未提供雙方對應數值') + '</p></div>';
+      }
+      return '<div class="p-4 rounded-2xl bg-white border border-sand flex flex-col justify-between shadow-sm">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-sm font-medium text-espresso">' + title + '</span>' +
+        '<span class="text-[11px] px-2.5 py-0.5 rounded-full border font-medium ' + toneBadgeClass(dimObj.tone) + '">' + dimObj.status + '</span></div>' +
+        '<p class="text-xs text-taupe mt-2 leading-relaxed">' + dimObj.detailText + '</p></div>';
+    }
+    function renderLengthAndSleeveCard(lengths) {
+      const gLen = lengths.garmentLength, sLen = lengths.sleeveLength;
+      if (!gLen && !sLen) return renderDimensionCard('衣長及袖長合適程度', null, '請補充身高 / 臂長與商品衣長 / 袖長');
+      const badgeTone = (gLen && gLen.tone === 'risk') || (sLen && sLen.tone === 'risk') ? 'risk'
+        : ((gLen && gLen.tone === 'warn') || (sLen && sLen.tone === 'warn') ? 'warn' : 'good');
+      return '<div class="p-4 rounded-2xl bg-white border border-sand flex flex-col justify-between shadow-sm">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-sm font-medium text-espresso">衣長及袖長合適程度</span>' +
+        '<span class="text-[11px] px-2.5 py-0.5 rounded-full border font-medium ' + toneBadgeClass(badgeTone) + '">' +
+        [gLen ? gLen.status : '', sLen ? sLen.status : ''].filter(Boolean).join(' · ') + '</span></div>' +
+        '<p class="text-xs text-taupe mt-2 leading-relaxed">' +
+        [gLen ? gLen.detailText : '', sLen ? sLen.detailText : ''].filter(Boolean).join('<br/>') + '</p></div>';
+    }
+    function renderSecondSizeCard(best, second, allRanked) {
+      let body = '<div class="text-sm text-taupe mt-3">僅輸入單一尺碼，無其他備選尺碼。</div>';
+      if (second) {
+        const hint = SIZES.indexOf(second.size) > SIZES.indexOf(best.size) ? '寬鬆有空間（或內搭厚衣物）' : '俐落貼身';
+        body = '<div class="flex items-baseline gap-3 mt-2"><span class="font-editorial text-4xl font-semibold text-espresso">' +
+          second.size + '</span><span class="px-2.5 py-0.5 rounded-full bg-beige text-coffee text-xs font-medium">契合度 ' +
+          second.score + '%</span></div><p class="text-xs text-taupe mt-3 leading-relaxed">若您希望更' + hint + '，可考慮 ' + second.size + ' 號。</p>';
+      }
+      const pills = allRanked.map(function (r) {
+        const cls = r.size === best.size ? 'bg-coffee text-cream' : 'bg-cream border border-sand text-taupe';
+        return '<span class="text-[11px] px-2.5 py-1 rounded-full ' + cls + '">' + r.size + ': ' + r.score + '%</span>';
+      }).join('');
+      return '<div class="md:col-span-5 bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card flex flex-col justify-between">' +
+        '<div><div class="text-xs tracking-widest text-taupe uppercase">第二推薦尺寸（備選）</div>' + body + '</div>' +
+        '<div class="mt-4 pt-3 border-t border-sand flex flex-wrap gap-1.5">' + pills + '</div></div>';
+    }
+
+    function renderResultPage(record) {
+      document.getElementById('res-garment-title').textContent = record.garmentName + '（' + CATEGORY_LABELS[record.garmentCategory] + '）';
+      const uImg = document.getElementById('res-user-img'), uEmp = document.getElementById('res-user-empty');
+      if (record.userPhoto) { uImg.src = record.userPhoto; uImg.classList.remove('hidden'); uEmp.classList.add('hidden'); }
+      else { uImg.classList.add('hidden'); uEmp.classList.remove('hidden'); }
+      const gImg = document.getElementById('res-garment-img'), gEmp = document.getElementById('res-garment-empty');
+      if (record.garmentPhoto) { gImg.src = record.garmentPhoto; gImg.classList.remove('hidden'); gEmp.classList.add('hidden'); }
+      else { gImg.classList.add('hidden'); gEmp.classList.remove('hidden'); }
+
+      const aiTop = document.getElementById('res-ai-top-badge');
+      const aiBadge = document.getElementById('res-ai-slot-badge');
+      const aiSlot = document.getElementById('res-ai-slot');
+      const aiRes = record.aiEngineResult || {};
+      if (aiRes.resultImageUrl) {
+        aiTop.textContent = 'AI 試穿生成：已完成換裝合成';
+        aiTop.className = 'text-xs px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium';
+        aiBadge.textContent = '合成完成';
+        aiBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        aiSlot.className = 'h-72 rounded-xl bg-white border border-sand flex items-center justify-center overflow-hidden';
+        aiSlot.innerHTML = '<img src="' + aiRes.resultImageUrl + '" class="w-full h-full object-contain" alt="AI 虛擬試穿成果" />';
+      } else if (aiRes.status === 'error') {
+        aiTop.textContent = 'AI 試穿生成：連線或生成失敗';
+        aiTop.className = 'text-xs px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-800';
+        aiBadge.textContent = '生成失敗';
+        aiBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200';
+        aiSlot.className = 'h-72 rounded-xl bg-white/80 border border-sand flex flex-col items-center justify-center p-5 text-center space-y-2';
+        aiSlot.innerHTML = '<div class="text-sm font-medium text-red-800">無法生成 AI 試穿影像</div>' +
+          '<p class="text-xs text-taupe leading-relaxed">' + escapeHtml(aiRes.message || '請確認本機轉接服務是否正常運作。') + '</p>';
+      } else {
+        aiTop.textContent = 'AI 試穿生成：未生成（僅尺寸分析）';
+        aiTop.className = 'text-xs px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900';
+        aiBadge.textContent = '未上傳雙圖';
+        aiBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200';
+        aiSlot.className = 'h-72 rounded-xl bg-white/80 border border-sand flex flex-col items-center justify-center p-5 text-center space-y-2';
+        aiSlot.innerHTML = '<div class="text-sm font-medium text-espresso">尚未產生合成照片</div>' +
+          '<p class="text-xs text-taupe leading-relaxed">' + escapeHtml(aiRes.message || '請同時上傳全身照與服裝照以進行 AI 試穿。') + '</p>';
+      }
+
+      updateFavoriteButtonUI(record.isFavorite);
+      const a = record.analysis, best = a.best;
+      const pantsFb = record.garmentCategory === 'pants' ? '請填寫腿內長/身高與褲長以評估' : '此品項非褲裝，不需評估褲長';
+      const reasonsHtml = a.reasons.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('');
+      const risksHtml = a.risks.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('');
+      document.getElementById('res-sizing-container').innerHTML =
+        '<div class="grid md:grid-cols-12 gap-5">' +
+        '<div class="md:col-span-7 bg-gradient-to-br from-coffee to-coffee-dark text-cream rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col justify-between">' +
+        '<div class="flex items-start justify-between gap-4"><div><div class="text-xs tracking-widest uppercase opacity-80">最推薦購買尺寸</div>' +
+        '<div class="flex items-baseline gap-3 mt-2"><span class="font-editorial text-5xl sm:text-6xl font-bold">' + best.size + '</span>' +
+        '<span class="px-3 py-1 rounded-full bg-white/20 text-xs font-medium">契合度 ' + best.score + '%</span></div></div>' +
+        '<span class="px-3.5 py-1.5 rounded-full bg-cream/15 border border-cream/30 text-xs">偏好：' + STYLE_LABELS[a.style] + '</span></div>' +
+        '<p class="text-xs sm:text-sm opacity-90 mt-4 leading-relaxed">依據您的實際身形圍度與「' + STYLE_LABELS[a.style] + '」偏好進行比對，' + best.size + ' 號整體最合適。</p></div>' +
+        renderSecondSizeCard(best, a.second, a.allRanked) + '</div>' +
+        '<div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-card space-y-5">' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand pb-3">' +
+        '<h2 class="font-medium text-espresso text-base sm:text-lg">商品尺寸詳細分析（以推薦尺碼 ' + best.size + ' 為準）</h2>' +
+        '<span class="text-xs text-taupe">計算方式：成衣尺寸 − 個人實際身形 = 穿著餘量</span></div>' +
+        '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">' +
+        renderDimensionCard('肩寬合適程度', best.dims.shoulder) +
+        renderDimensionCard('胸圍合適程度', best.dims.chest) +
+        renderDimensionCard('腰圍合適程度', best.dims.waist) +
+        renderDimensionCard('臀圍合適程度', best.dims.hip) +
+        renderLengthAndSleeveCard(best.lengths) +
+        renderDimensionCard('褲長合適程度', best.lengths.pantsLength, pantsFb) +
+        (best.dims.thigh ? renderDimensionCard('大腿圍合適程度', best.dims.thigh) : '') +
+        '</div><div class="grid md:grid-cols-2 gap-5 pt-2">' +
+        '<div class="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-5 space-y-2">' +
+        '<div class="text-sm font-semibold text-emerald-900">推薦理由</div>' +
+        '<ul class="text-xs text-emerald-950/80 space-y-1.5 list-disc pl-4 leading-relaxed">' + reasonsHtml + '</ul></div>' +
+        '<div class="rounded-2xl bg-amber-50/60 border border-amber-200/80 p-5 space-y-2">' +
+        '<div class="text-sm font-semibold text-amber-900">尺寸風險提醒</div>' +
+        '<ul class="text-xs text-amber-950/80 space-y-1.5 list-disc pl-4 leading-relaxed">' + risksHtml + '</ul></div></div></div>';
+    }
+
+    function updateFavoriteButtonUI(isFav) {
+      const btn = document.getElementById('res-fav-btn');
+      document.getElementById('res-fav-icon').textContent = isFav ? '♥' : '♡';
+      document.getElementById('res-fav-text').textContent = isFav ? '已收藏' : '收藏結果';
+      btn.classList.toggle('border-coffee', isFav);
+      btn.classList.toggle('text-coffee', isFav);
+      btn.classList.toggle('bg-beige', isFav);
+    }
+    function toggleCurrentFavorite() {
+      const rec = appState.records.find(function (r) { return r.id === appState.currentRecordId; });
+      if (!rec) return;
+      rec.isFavorite = !rec.isFavorite;
+      safeSaveStorage(STORAGE_KEYS.RECORDS, appState.records);
+      updateFavoriteButtonUI(rec.isFavorite);
+      showToast(rec.isFavorite ? '已加入「我的收藏」' : '已取消收藏');
+    }
+    function tryAnotherGarment() {
+      appState.session.garmentPhoto = ''; appState.session.sizeChartPhoto = '';
+      renderPhotoPreview('garment', ''); renderPhotoPreview('sizechart', '');
+      document.getElementById('garment-name').value = ''; clearSizeChart(); navigate('tryon');
+    }
+
+    function downloadResultCard() {
+      const rec = appState.records.find(function (r) { return r.id === appState.currentRecordId; });
+      if (!rec) return;
+      const aiImgUrl = rec.aiEngineResult && rec.aiEngineResult.resultImageUrl ? rec.aiEngineResult.resultImageUrl : '';
+      const canvas = document.createElement('canvas'); canvas.width = 1260; canvas.height = 660;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FAF8F5'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#E6DDD0'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, 1220, 620);
+      ctx.fillStyle = '#2C2522'; ctx.font = 'bold 30px serif'; ctx.fillText('MyFit AI 試穿與尺寸分析報告', 52, 74);
+      ctx.fillStyle = '#786D65'; ctx.font = '16px sans-serif';
+      ctx.fillText(rec.garmentName + '（' + CATEGORY_LABELS[rec.garmentCategory] + '）· 偏好：' + STYLE_LABELS[rec.fitPreference], 52, 108);
+      ctx.fillStyle = '#8C6F5A'; ctx.fillRect(52, 134, 410, 150);
+      ctx.fillStyle = '#FAF8F5'; ctx.font = '15px sans-serif'; ctx.fillText('最推薦購買尺寸', 76, 168);
+      ctx.font = 'bold 64px serif'; ctx.fillText(rec.analysis.best.size, 76, 244);
+      ctx.font = '18px sans-serif'; ctx.fillText('綜合契合度 ' + rec.analysis.best.score + '%', 205, 238);
+      if (rec.analysis.second) {
+        ctx.font = '15px sans-serif';
+        ctx.fillText('第二推薦：' + rec.analysis.second.size + ' (' + rec.analysis.second.score + '%)', 205, 265);
+      }
+      ctx.fillStyle = aiImgUrl ? '#ECFDF5' : '#F2ECE4'; ctx.fillRect(52, 304, 410, 95);
+      ctx.fillStyle = aiImgUrl ? '#065F46' : '#6E5544'; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(aiImgUrl ? 'AI 虛擬試穿狀態：已完成換裝合成' : 'AI 虛擬試穿狀態：未產生合成影像', 72, 336);
+      ctx.fillStyle = aiImgUrl ? '#047857' : '#786D65'; ctx.font = '13px sans-serif';
+      ctx.fillText(aiImgUrl ? '右側第 3 格為真實生成的 AI 試穿穿搭效果。' : '本圖卡包含原圖與透明尺寸計算結果。', 72, 366);
+      ctx.fillStyle = '#2C2522'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('尺寸重點摘要：', 52, 438);
+      ctx.font = '13px sans-serif'; ctx.fillStyle = '#4A423E';
+      rec.analysis.reasons.slice(0, 3).concat(rec.analysis.risks.slice(0, 2)).forEach(function (line, i) {
+        ctx.fillText('• ' + (line.length > 38 ? line.slice(0, 38) + '...' : line), 52, 466 + i * 26);
+      });
+      function loadImg(src) {
+        return new Promise(function (res) {
+          if (!src) return res(null);
+          const im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src;
+        });
+      }
+      Promise.all([loadImg(rec.userPhoto), loadImg(rec.garmentPhoto), loadImg(aiImgUrl)]).then(function (imgs) {
+        function drawSlot(img, x, y, w, h, label, emptyMsg) {
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = '#E6DDD0'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+          if (img) {
+            const r = Math.min((w - 16) / img.width, (h - 42) / img.height);
+            const dw = img.width * r, dh = img.height * r;
+            ctx.drawImage(img, x + (w - dw) / 2, y + 34 + (h - 42 - dh) / 2, dw, dh);
+          } else {
+            ctx.fillStyle = '#9C9088'; ctx.font = '13px sans-serif';
+            ctx.fillText(emptyMsg || '未上傳', x + w / 2 - 42, y + h / 2);
+          }
+          ctx.fillStyle = '#786D65'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(label, x + 12, y + 24);
+        }
+        drawSlot(imgs[0], 490, 134, 225, 456, '1. 您的原始全身照', '未上傳全身照');
+        drawSlot(imgs[1], 735, 134, 225, 456, '2. 試穿服裝照', '未上傳服裝照');
+        drawSlot(imgs[2], 980, 134, 225, 456, '3. AI 虛擬試穿照片', '未產生合成圖');
+        const link = document.createElement('a');
+        link.download = 'MyFitAI-' + rec.garmentName + '-' + rec.analysis.best.size + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('已下載試穿與尺寸分析圖卡');
+      });
+    }
+
+    function switchWardrobeTab(tab) { appState.wardrobeTab = tab; renderWardrobe(); }
+    function emptyStateHtml(title, desc) {
+      return '<div class="bg-white rounded-3xl border border-sand p-10 text-center space-y-3">' +
+        '<div class="w-12 h-12 rounded-full bg-beige text-coffee mx-auto flex items-center justify-center text-lg">✦</div>' +
+        '<div class="font-medium text-espresso text-base">' + title + '</div>' +
+        '<p class="text-xs text-taupe max-w-md mx-auto leading-relaxed">' + desc + '</p>' +
+        '<div class="pt-2"><button type="button" onclick="navigate(\'tryon\')" class="px-5 py-2.5 rounded-full ' +
+        'bg-coffee text-cream text-xs font-medium hover:bg-coffee-dark transition-colors">前往試穿與尺寸分析</button></div></div>';
+    }
+    function renderGarmentCard(g) {
+      const imgHtml = g.image
+        ? '<img src="' + g.image + '" class="w-full h-full object-contain" alt="' + escapeHtml(g.name) + '" />'
+        : '<span class="text-xs text-taupe">無服裝照片</span>';
+      return '<div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-card flex flex-col">' +
+        '<div class="h-48 bg-cream flex items-center justify-center p-3 border-b border-sand/60">' + imgHtml + '</div>' +
+        '<div class="p-4 flex-1 flex flex-col justify-between space-y-3"><div>' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-[11px] px-2.5 py-0.5 rounded-full bg-beige text-coffee font-medium">' +
+        (CATEGORY_LABELS[g.category] || g.category) + '</span><span class="text-[11px] text-taupe">' +
+        new Date(g.createdAt).toLocaleDateString('zh-TW') + '</span></div>' +
+        '<h4 class="font-medium text-espresso text-sm mt-2 truncate">' + escapeHtml(g.name) + '</h4>' +
+        '<p class="text-xs text-taupe mt-1">已建檔尺碼：' + (Object.keys(g.sizes || {}).join(' / ') || '尚未填寫') + '</p></div>' +
+        '<div class="flex gap-2 pt-2 border-t border-sand/60"><button type="button" onclick="loadGarmentForTryOn(\'' + g.id +
+        '\')" class="flex-1 py-2 rounded-full bg-coffee text-cream text-xs font-medium hover:bg-coffee-dark transition-colors">選擇此件試穿</button>' +
+        '<button type="button" onclick="deleteGarment(\'' + g.id + '\')" class="px-3 py-2 rounded-full bg-cream text-taupe text-xs hover:text-red-700">刪除</button></div></div></div>';
+    }
+    function renderRecordCard(r) {
+      const uT = r.userPhoto ? '<img src="' + r.userPhoto + '" class="w-full h-full object-contain" alt="全身照" />' : '<span class="text-[10px] text-taupe">無全身照</span>';
+      const gT = r.garmentPhoto ? '<img src="' + r.garmentPhoto + '" class="w-full h-full object-contain" alt="服裝照" />' : '<span class="text-[10px] text-taupe">無服裝照</span>';
+      const aiUrl = r.aiEngineResult && r.aiEngineResult.resultImageUrl ? r.aiEngineResult.resultImageUrl : '';
+      const grid = aiUrl
+        ? '<div class="h-44 bg-cream grid grid-cols-3 gap-1 p-2 border-b border-sand/60">' +
+          '<div class="bg-white rounded-xl flex items-center justify-center overflow-hidden">' + uT + '</div>' +
+          '<div class="bg-white rounded-xl flex items-center justify-center overflow-hidden">' + gT + '</div>' +
+          '<div class="bg-white rounded-xl flex items-center justify-center overflow-hidden border border-coffee/30">' +
+          '<img src="' + aiUrl + '" class="w-full h-full object-contain" alt="AI試穿" /></div></div>'
+        : '<div class="h-44 bg-cream grid grid-cols-2 gap-1 p-2 border-b border-sand/60">' +
+          '<div class="bg-white rounded-xl flex items-center justify-center overflow-hidden">' + uT + '</div>' +
+          '<div class="bg-white rounded-xl flex items-center justify-center overflow-hidden">' + gT + '</div></div>';
+      return '<div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-card flex flex-col">' + grid +
+        '<div class="p-4 flex-1 flex flex-col justify-between space-y-3"><div>' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-coffee">推薦：' +
+        r.analysis.best.size + '（' + r.analysis.best.score + '%）</span><button type="button" onclick="toggleRecordFav(\'' + r.id +
+        '\')" class="text-base leading-none ' + (r.isFavorite ? 'text-coffee' : 'text-taupe') + '">' + (r.isFavorite ? '♥' : '♡') + '</button></div>' +
+        '<h4 class="font-medium text-espresso text-sm mt-1 truncate">' + escapeHtml(r.garmentName) + '</h4>' +
+        '<p class="text-[11px] text-taupe mt-1">' + CATEGORY_LABELS[r.garmentCategory] + ' · ' + STYLE_LABELS[r.fitPreference] +
+        ' · ' + new Date(r.createdAt).toLocaleDateString('zh-TW') + '</p></div>' +
+        '<div class="flex gap-2 pt-2 border-t border-sand/60"><button type="button" onclick="viewRecord(\'' + r.id +
+        '\')" class="flex-1 py-2 rounded-full bg-beige text-espresso text-xs font-medium hover:bg-sand transition-colors">查看詳細分析</button>' +
+        '<button type="button" onclick="deleteRecord(\'' + r.id + '\')" class="px-3 py-2 rounded-full bg-cream text-taupe text-xs hover:text-red-700">刪除</button></div></div></div>';
+    }
+    function renderWardrobe() {
+      const tab = appState.wardrobeTab;
+      document.querySelectorAll('.wtab-btn').forEach(function (btn) {
+        const active = btn.dataset.wtab === tab;
+        btn.classList.toggle('bg-coffee', active);
+        btn.classList.toggle('text-cream', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-espresso', !active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-sand', !active);
+      });
+      const container = document.getElementById('wardrobe-content');
+      if (tab === 'garments') {
+        container.innerHTML = appState.garments.length === 0
+          ? emptyStateHtml('衣櫃目前還沒有保存的衣服', '在「AI 試穿與尺寸」上傳服裝並點擊保存，即可隨時重複取用試穿。')
+          : '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">' + appState.garments.map(renderGarmentCard).join('') + '</div>';
+      } else {
+        const list = tab === 'favorites' ? appState.records.filter(function (r) { return r.isFavorite; }) : appState.records;
+        container.innerHTML = list.length === 0
+          ? emptyStateHtml(
+              tab === 'favorites' ? '尚未收藏任何穿搭結果' : '目前尚無試穿與尺寸分析紀錄',
+              tab === 'favorites' ? '在試穿成果頁面點擊「♡ 收藏結果」，喜歡的穿搭就會出現在這裡。' : '完成一次試穿尺寸分析後，系統會自動在此為您保留紀錄。'
+            )
+          : '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">' + list.map(renderRecordCard).join('') + '</div>';
+      }
+    }
+    function loadGarmentForTryOn(id) {
+      const g = appState.garments.find(function (x) { return x.id === id; }); if (!g) return;
+      appState.session.garmentPhoto = g.image || '';
+      appState.session.sizeChartPhoto = g.sizeChartImage || '';
+      appState.session.unitMode = g.unitMode || 'full';
+      renderPhotoPreview('garment', appState.session.garmentPhoto);
+      renderPhotoPreview('sizechart', appState.session.sizeChartPhoto);
+      document.getElementById('garment-name').value = g.name || '';
+      document.getElementById('garment-category').value = g.category || 'top';
+      const u = document.querySelector('input[name="unit-mode"][value="' + appState.session.unitMode + '"]');
+      if (u) u.checked = true;
+      onUnitModeChange(); fillSizeChartToTable(g.sizes || {}); closeWardrobePicker(); navigate('tryon');
+      showToast('已載入「' + g.name + '」的圖片與尺寸表');
+    }
+    function deleteGarment(id) {
+      appState.garments = appState.garments.filter(function (g) { return g.id !== id; });
+      safeSaveStorage(STORAGE_KEYS.GARMENTS, appState.garments);
+      renderWardrobe(); showToast('已從衣櫃移除該服裝');
+    }
+    function viewRecord(id) {
+      const rec = appState.records.find(function (r) { return r.id === id; }); if (!rec) return;
+      appState.currentRecordId = rec.id; renderResultPage(rec); navigate('result');
+    }
+    function toggleRecordFav(id) {
+      const rec = appState.records.find(function (r) { return r.id === id; }); if (!rec) return;
+      rec.isFavorite = !rec.isFavorite; safeSaveStorage(STORAGE_KEYS.RECORDS, appState.records); renderWardrobe();
+    }
+    function deleteRecord(id) {
+      appState.records = appState.records.filter(function (r) { return r.id !== id; });
+      safeSaveStorage(STORAGE_KEYS.RECORDS, appState.records); renderWardrobe(); showToast('已刪除該筆紀錄');
+    }
+    function openWardrobePicker() {
+      const modal = document.getElementById('wardrobe-picker-modal'), list = document.getElementById('wardrobe-picker-list');
+      list.innerHTML = appState.garments.length === 0
+        ? '<div class="col-span-2 text-center py-8 text-xs text-taupe">衣櫃目前尚無保存的衣服。</div>'
+        : appState.garments.map(function (g) {
+            const img = g.image
+              ? '<img src="' + g.image + '" class="w-full h-full object-contain" alt="' + escapeHtml(g.name) + '" />'
+              : '<span class="text-[10px] text-taupe">無圖</span>';
+            return '<button type="button" onclick="loadGarmentForTryOn(\'' + g.id +
+              '\')" class="text-left bg-white rounded-2xl border border-sand p-3 hover:border-coffee transition-all flex gap-3 items-center">' +
+              '<div class="w-16 h-16 rounded-xl bg-cream border border-sand/60 flex items-center justify-center overflow-hidden shrink-0">' +
+              img + '</div><div class="min-w-0"><div class="text-[11px] text-coffee font-medium">' + CATEGORY_LABELS[g.category] +
+              '</div><div class="text-sm font-medium text-espresso truncate">' + escapeHtml(g.name) +
+              '</div><div class="text-[11px] text-taupe mt-0.5">尺碼：' + (Object.keys(g.sizes || {}).join(', ') || '無') + '</div></div></button>';
+          }).join('');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeWardrobePicker() {
+      const modal = document.getElementById('wardrobe-picker-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    (function init() {
+      loadAllData();
+      buildSizeTableUI();
+      navigate('home');
+      window.addEventListener('focus', updateEngineStatusUI);
+    })();
+  </script>
+</body>
+</html>
