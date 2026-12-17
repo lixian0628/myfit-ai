@@ -1,5 +1,5 @@
 flask
 flask-cors
-gradio_client
+gradio_client<2.0.0
 httpx
 gunicorn
